@@ -17,8 +17,8 @@ General Hunt analytical formula (d_b = 0 for Shercliff).
 """
 function analytical_Hunt_u(
   # General Hunt analytical formula (d_b = 0 for Shercliff)
-  l::Real,          # channel aspect ratio
-  d_b::Real,        # Hartmann walls conductivity ratio
+  b::Real,          # channel aspect ratio
+  cw::Real,        # Hartmann walls conductivity ratio
   grad_p::Real,     # Dimensionless (MHD version) presure gradient
   Ha::Real,         # Hartmann number
   n::Int           # number of sumands included in Fourier series
@@ -27,7 +27,7 @@ function analytical_Hunt_u(
   function V(x::Real,y::Real)
     _V = 0.0
     for k in 0:n
-      α_k = (k + 0.5)*π/l
+      α_k = (k + 0.5)*π/b
       N = (Ha^2 + 4*α_k^2)^(0.5)
       r1_k = 0.5*( Ha + N) #Typo in the Ni. et al. (2013) paper, it is N not N^2
       r2_k = 0.5*(-Ha + N)
@@ -41,10 +41,10 @@ function analytical_Hunt_u(
       e_x_1k = 0.5*(exp(-r1_k*(1-y))+exp(-r1_k*(1+y)))
       e_x_2k = 0.5*(exp(-r2_k*(1-y))+exp(-r2_k*(1+y)))
 
-      V2 = ((d_b*r2_k + eminus_2k/eplus_2k)*e_x_1k)/(0.5*N*d_b*eplus_1k + eplus_k/eplus_2k)
-      V3 = ((d_b*r1_k + eminus_1k/eplus_1k)*e_x_2k)/(0.5*N*d_b*eplus_2k + eplus_k/eplus_1k)
+      V2 = ((cw*r2_k + eminus_2k/eplus_2k)*e_x_1k)/(0.5*N*cw*eplus_1k + eplus_k/eplus_2k)
+      V3 = ((cw*r1_k + eminus_1k/eplus_1k)*e_x_2k)/(0.5*N*cw*eplus_2k + eplus_k/eplus_1k)
 
-      _V += 2*(-1)^k*cos(α_k * x)/(l*α_k^3) * (1-V2-V3)
+      _V += 2*(-1)^k*cos(α_k * x)/(b*α_k^3) * (1-V2-V3)
     end
     return _V
   end
@@ -52,7 +52,30 @@ function analytical_Hunt_u(
   return (x,y) -> V(x,y)*Ha^2*(-grad_p)
 end
 
-#Analitical formulas for pressure drop gradients (:mhd discretization of the pressure field)
+
+#Method for normalized  profile to have Umean = 1.0
+function analytical_Hunt_u(b::Real, cw::Real, Ha::Real, n::Int)
+  u1 = analytical_Hunt_u(b, cw, -1.0, Ha, n)
+  Q = hcubature(
+    x -> u1(x[1],x[2]),
+    [-b,-1.0],
+    [b,1.0]
+  )[1]
+  return (x,y) -> u1(x,y)*2*2*b/Q
+end
+
+"""
+Shercliff profile as a particular case of the Hunt profiles (cw = 0)
+"""
+Shercliff_u(b::Real, grad_p::Real, Ha::Real, n::Int) = analytical_Hunt_u(b, 0.0, grad_p, Ha, n)
+
+#Method for normalized  profile to have Umean = 1.0
+Shercliff_u(b::Real, Ha::Real, n::Int) = analytical_Hunt_u(b, 0.0, Ha, n)
+
+"""
+Analitical formulas for pressure drop gradients (:mhd discretization of the pressure field)
+"""
+
 kp_shercliff_cartesian(b::Real,Ha::Real)= 1/(Ha*(1-0.852*Ha^(-0.5)/b-1/Ha))
 kp_shercliff_cylinder(Ha::Real) = (3/8)*pi/(Ha-(3/2)*pi)
 kp_hunt(b::Real,Ha::Real) = 1/(Ha*(1-0.956*Ha^(-0.5)/b-1/Ha))
