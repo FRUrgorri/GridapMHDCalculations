@@ -25,6 +25,8 @@ using GridapSolvers
 using FileIO
 using BSON
 
+using Cubature
+
 include("types.jl")
 export Dimensionless_numbers, mounted_models, FEspaces_options
 
