@@ -52,25 +52,21 @@ function analytical_Hunt_u(
   return (x,y) -> V(x,y)*Ha^2*(-grad_p)
 end
 
+#Computation of flowrates with grad_p = -1
+Q_Hunt(b::Real, cw::Real, Ha::Real, n::Int) = hcubature(x->analytical_Hunt_u(b,cw,-1.0, Ha,n)(x[1],x[2]),[-b,-1.0],[b,1.0])[1]
+Q_Shercliff(b::Real, Ha::Real, n::Int) = Q_Hunt(b,0.0,Ha,n)
 
-#Method for normalized  profile to have Umean = 1.0
-function analytical_Hunt_u(b::Real, cw::Real, Ha::Real, n::Int)
-  u1 = analytical_Hunt_u(b, cw, -1.0, Ha, n)
-  Q = hcubature(
-    x -> u1(x[1],x[2]),
-    [-b,-1.0],
-    [b,1.0]
-  )[1]
-  return (x,y) -> u1(x,y)*2*2*b/Q
+#Method for normalized  profile with grad_p = 1
+function analytical_Hunt_u(b::Real, cw::Real, Ha::Real, n::Int, Q::Real)
+  return (x,y)->analytical_Hunt_u(b,cw,-1.0,Ha,n)(x,y)*4*b/Q
 end
-
 """
 Shercliff profile as a particular case of the Hunt profiles (cw = 0)
 """
 Shercliff_u(b::Real, grad_p::Real, Ha::Real, n::Int) = analytical_Hunt_u(b, 0.0, grad_p, Ha, n)
 
 #Method for normalized  profile to have Umean = 1.0
-Shercliff_u(b::Real, Ha::Real, n::Int) = analytical_Hunt_u(b, 0.0, Ha, n)
+Shercliff_u(b::Real, Ha::Real, n::Int,Q::Real) = analytical_Hunt_u(b, 0.0, Ha, n,Q::Real)
 
 """
 Analitical formulas for pressure drop gradients (:mhd discretization of the pressure field)
