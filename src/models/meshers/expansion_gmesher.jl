@@ -2,9 +2,6 @@
 Expansion mesh generator for Gmsh
 """
 
-using Gmsh: gmsh
-using NLsolve
-
 
 #Inflaction ratio calculator for a geometric progression of the mesh ceel
 function R_calc(N::Integer,   #Total number of cells along the segment
@@ -17,13 +14,6 @@ function R_calc(N::Integer,   #Total number of cells along the segment
     sol = nlsolve(fs,[2.0])
     return sol.zero[1]
 end
-
-R_in = R_calc(N_in, dx, L_in)
-R_out = R_calc(N_out, dx, L_out)
-
-
-params = @dict Ha r β L_in L_out N_Ha N_side dx N_in N_out R_in R_out
-
 
 function smolentsev_layers(Ha::Real, n_layers::Integer, direction::Symbol)
     Ha > 1 || throw(ArgumentError("Ha must be greater than 1"))
@@ -87,7 +77,7 @@ function set_flowwise_transfinite_curves!(L_in, L_out, N_in, N_out, R_in, R_out)
         error("Could not find the inlet and outlet curves for transfinite meshing")
 end
 
-function mesh_generator(params; output_file="expansion.msh")
+function expansion_gmesh_generator(params; output_file="expansion.msh")
     
     @unpack Ha, r, β, L_in, L_out, N_Ha, N_side, N_in, N_out, R_in, R_out = params
 
@@ -100,7 +90,7 @@ function mesh_generator(params; output_file="expansion.msh")
     all(isfinite, (R_in, R_out)) && R_in >= 1.0 && R_out >= 1.0 ||
         throw(ArgumentError("R_in and R_out must be finite and positive"))
 
-    mesh_path = joinpath(projectdir("src","models","gmsh_files"),output_file)
+    mesh_path = joinpath(projectdir("src","models","meshers","gmsh_files"),output_file)
     
 
     gmsh.initialize()

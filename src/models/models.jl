@@ -15,11 +15,12 @@ export BC_tags, BC_values, BC
 include("maps.jl")
 export map_Roberts
 
+include("meshers/meshers.jl")
+
 include("gmsh_models.jl")
-export gmsh_model
+export gmsh_mesh, mounted_gmsh_model
 
 include("channel_models.jl")
-include("expansion_models.jl")
 
 #include("deprecated/channel_model.jl")  #Deprecated
 
