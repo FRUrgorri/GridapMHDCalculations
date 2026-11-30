@@ -154,6 +154,11 @@ function expansion_gmesh_generator(params; output_file="expansion.msh")
         inlet_surfaces = [middle[12][2]]
         volumes = [right[2][2], middle[2][2], middle[8][2], left[2][2]]
 
+        wall_points = [tag for (_, tag) in gmsh.model.getEntities(0)]
+        wall_lines = [tag for (_, tag) in gmsh.model.getEntities(1)]
+
+        add_physical_group(0, wall_points, "wall")
+        add_physical_group(1, wall_lines, "wall")
         add_physical_group(2, wall_surfaces, "wall")
         add_physical_group(2, outlet_surfaces, "outlet")
         add_physical_group(2, inlet_surfaces, "inlet")
