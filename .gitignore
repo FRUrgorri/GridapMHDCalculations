@@ -2,9 +2,6 @@
 Manifest*.toml
 LocalPreferences.toml
 
-#Results folder
-sim_results/
-
 #Compilation Image
 compile/*.so
 
