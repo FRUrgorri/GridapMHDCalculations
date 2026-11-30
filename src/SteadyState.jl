@@ -23,17 +23,16 @@ Driver that solves an MHD inductionless problem in steady state.
 """
 function SteadyState(args...;
   backend::Union{Nothing,Symbol} = nothing,
-  np::Union{Nothing,Integer,NTuple{3,Integer}} = nothing,
+  np::Union{Integer,NTuple{3,Integer}} = (1,1,1),
   title::String = "MHD_SS",
   path::String = ".",
   kwargs...
  ) 
   if isa(backend,Nothing)
-    @assert isa(np,Nothing)
-    info, t, pp_out = _SteadyState(args...;title=title,path=path,kwargs...)
+    @assert np ∈ [1,(1,1,1)] "Attempt to perform a serial calculations but not identity partition tupple is given"
+    info, t, pp_out = _SteadyState(args...;title=title,rank_partition=np,path=path,kwargs...)
   else
     @assert backend ∈ [:sequential,:mpi]
-    @assert !isa(np,Nothing)
     if backend === :sequential
       info, t, pp_out = _SteadyState(args...;distribute=DebugArray,rank_partition=np,title=title,path=path,kwargs...)
     else
@@ -84,14 +83,14 @@ function _SteadyState(mounted_model::mounted_models, numbers::Dimensionless_numb
 
   # Communicator
   if isa(distribute,Nothing)
-    @assert isa(rank_partition,Nothing)   "Attempt to perform a serial calculations but partition tupple is given"
-    rank_partition = Tuple(fill(1,3))     #Always 3D problems (even FD are computationally 3D)
     distribute = DebugArray
   end
   
   # With the mpi backend, distribute(x;kwargs) is an anonymus function definded inside with_mpi(f;kwargs) (inside PartitionedArrays). 
   # It is defined as x->distribute_with_mpi(x;kwargs) which returns an MPIArray. x is the collection that is distributed, in this case a LinearIndices array (AbstracArray) 
-  parts = distribute(LinearIndices((prod(rank_partition),)))
+  
+  ranks = length(rank_partition) == 3 ?  (prod(rank_partition),) : (rank_partition,)
+  parts = distribute(LinearIndices(ranks))
   
   # Timer
   t = PTimer(parts,verbose=verbose)
@@ -135,12 +134,19 @@ function _SteadyState(mounted_model::mounted_models, numbers::Dimensionless_numb
   # model = rank_partition == (1,1,1) ? mounted_model() : mounted_model(parts,rank_partition)
   # There is something prevetin the serial call of CartesianDiscreteModel inside GridapMHD.main.jl. It is probably a minnor fix but in the meantime mounted_model() is not callable
 
-  model,multigrid =  mounted_model(parts,rank_partition)  
+  if length(rank_partition) == 1
+    model = ranks== 1 ? mounted_model() : mounted_model(parts)
+    multigrid = nothing #TBD: Multigrid wiht gmsh models. Keep it simple for now
+  else
+    model,multigrid =  mounted_model(parts,rank_partition)  
+  end
 
   params[:multigrid] = multigrid  #Ignored in single grid case
 
   params[:model] = model
-  Ω = Interior(model)
+
+  domain_tags = get_tag_domain_names(mounted_model)
+  Ω = isempty(domain_tags) ? Interior(model) : Interior(model;tags=domain_tags[1])
 
   if mesh2vtk
     meshpath = joinpath(path, title*"_mesh")
@@ -150,7 +156,7 @@ function _SteadyState(mounted_model::mounted_models, numbers::Dimensionless_numb
  
   #Prepare the input dictionary
   params[:fluid] = Dict{Symbol, Any}(
-    :domain=>nothing, #For the moment, only fluid
+    :domain=>isempty(domain_tags) ? nothing : domain_tags[1],
     :α=>α,
     :β=>β,
     :γ=>γ,
