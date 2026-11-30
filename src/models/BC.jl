@@ -5,14 +5,17 @@ Struct with the tags of the Dirichlet boundary conditions of a channel model.
  -`U`: Names of the velocity boundaries
  -`J`: Names of the electric current boundaries
  -`φ`: Names of the electric potential boundaries
+ -`domains`: Names of the domains of the model
 """
 
 struct BC_tags
     tags_U::Vector{String}
     tags_J::Vector{String}
     tags_φ::Vector{String}
+    tags_domain::Vector{String}
 end
 
+BC_tags(tag_U,tag_J,tag_φ) = BC_tags(tag_U,tag_J,tag_φ,String[])
 BC_tags(tag_U,tag_J) = BC_tags(tag_U,tag_J,String[])
 
 """
