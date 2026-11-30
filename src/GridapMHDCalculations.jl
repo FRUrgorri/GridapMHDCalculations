@@ -40,7 +40,7 @@ include("PostProcess.jl")
 export exec_post_process, output_info
 
 include("utils.jl")
-export get_model, get_tag_names
+export get_tag_names, get_tag_domain_names
 
 #Plots
 include("plots/plots.jl")
