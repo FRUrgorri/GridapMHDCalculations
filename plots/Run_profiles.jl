@@ -10,7 +10,7 @@ using GridapMHDCalculations: analytical_Hunt_u
 using Plots
 using Cubature
 
-profile_dir_X=datadir("channel_mg_analysis", "ins_channel_L=4_b=1", "Ha=10_Re=1","vtk","profiles","Y_0")
+profile_dir_X=datadir("channel_mg_analysis", "deprecated", "ins_channel_L=4_b=1", "Ha=10_Re=1","vtk","profiles","Y_0")
 profile_dir_X_2=datadir("channel_mumps_analysis", "ins_channel_L=4_b=1", "Ha=10_Re=1","vtk","profiles","Y_0")
 
 filesnames_X = filter(endswith(".txt"), readdir(profile_dir_X))
@@ -21,7 +21,7 @@ files_X_2 = joinpath.(profile_dir_X_2, filesnames_X_2)
 
 push!(files_X, files_X_2...)
 
-profile_dir_Y=datadir("channel_mg_analysis", "ins_channel_L=4_b=1", "Ha=10_Re=1","vtk","profiles","X_0")
+profile_dir_Y=datadir("channel_mg_analysis", "deprecated", "ins_channel_L=4_b=1", "Ha=10_Re=1","vtk","profiles","X_0")
 profile_dir_Y_2=datadir("channel_mumps_analysis", "ins_channel_L=4_b=1", "Ha=10_Re=1","vtk","profiles","X_0")
 
 filesnames_Y = filter(endswith(".txt"), readdir(profile_dir_Y))
@@ -37,7 +37,7 @@ labels_2 = [match(r"Nxy=.*?mumps", filename).match for filename in filesnames_X_
 
 push!(labels, labels_2...)
 
-fig_side=plot_Uz_profile(files_X,"X";central_points_only=false,labels=String.(labels))
+fig_side=plot_Uz_profile(files_X,"X";central_points_only=true,labels=String.(labels))
 
 #I prefer to integrate directly compute the analycial flowrate becase at low Ha the kp of Shercliff is not that accurate 
 Analytical_flowRate, error = hcubature(
@@ -52,7 +52,7 @@ plot!(fig_side,
       label="Analytical",linewidth=1.5,
       linestyle=:dash
 )
-fig_Ha=plot_Uz_profile(files_Y,"Y",central_points_only=false,labels=String.(labels))
+fig_Ha=plot_Uz_profile(files_Y,"Y",central_points_only=true,labels=String.(labels))
 
 plot!(fig_Ha, 
       y->analytical_Hunt_u(1.0,0.0,-1.0,10.0,100)(0.0,y)*4/Analytical_flowRate,

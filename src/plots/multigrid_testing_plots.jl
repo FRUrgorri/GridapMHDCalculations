@@ -69,6 +69,8 @@ function plot_Uz_vs_μ(
             title="Nxy_int = $(first(mesh_results.Nxy_int))",
             xlabel="μ",
             ylabel="Uz wall",
+            left_margin=8Plots.mm,
+            bottom_margin=8Plots.mm,
         )
 
         for map_results in groupby(mesh_results, :mapFunction_name)
