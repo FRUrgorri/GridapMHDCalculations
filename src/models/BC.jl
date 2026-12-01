@@ -15,8 +15,8 @@ struct BC_tags
     tags_domain::Vector{String}
 end
 
-BC_tags(tag_U,tag_J,tag_φ) = BC_tags(tag_U,tag_J,tag_φ,String[])
-BC_tags(tag_U,tag_J) = BC_tags(tag_U,tag_J,String[])
+BC_tags(tags_U,tags_J,tags_φ) = BC_tags(tags_U,tags_J,tags_φ,String[])
+BC_tags(tags_U,tags_J) = BC_tags(tags_U,tags_J,String[])
 
 """
 Struct with the values of the Dirichlet boundary conditions of a channel model
